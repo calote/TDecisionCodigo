@@ -11,7 +11,8 @@ arboles_to_dot(
   rankdir = "LR",
   show_values = TRUE,
   mark_optimal = TRUE,
-  mark_starred = FALSE
+  mark_starred = FALSE,
+  regiones = NULL
 )
 }
 \arguments{
@@ -32,6 +33,9 @@ nodo de riesgo al que lleva.}
 \item{mark_starred}{Logico: resaltar en amarillo y con \code{*} el mejor
 hijo terminal de cada nodo de riesgo (para el REIP). Por defecto
 \code{FALSE}.}
+
+\item{regiones}{Lista opcional de regiones (clusters) con fondo de
+color; ver los detalles. Por defecto \code{NULL} (sin agrupaciones).}
 }
 \value{
 Cadena de caracteres con el codigo DOT.
@@ -53,6 +57,13 @@ Chrome o Chromium, igual que en la exportacion de tablas a PNG.
 
 Con \code{show_values = FALSE} y \code{mark_optimal = FALSE} no aparece ningun
 calculo ni marca de optimo: util para entregar el arbol como ejercicio.
+
+Con \code{regiones} se pueden agrupar nodos en \verb{subgraph cluster_*} de
+Graphviz con fondo de color suave, por ejemplo para distinguir el
+estudio a priori del estudio a posteriori en un arbol bayesiano
+(ver \code{\link[=arboles_regiones_bayes]{arboles_regiones_bayes()}}). Cada elemento de \code{regiones} es una
+lista con \code{ids} (vector de ids), \code{color} (relleno), \code{border} (borde) y
+\code{label} (etiqueta del groupo).
 }
 \examples{
 t31 <- arb_D("ND1",

@@ -386,6 +386,13 @@ arboles_format_num = function(x, digits = 6) format(x, digits = digits, trim = T
 #' Con `show_values = FALSE` y `mark_optimal = FALSE` no aparece ningun
 #' calculo ni marca de optimo: util para entregar el arbol como ejercicio.
 #'
+#' Con `regiones` se pueden agrupar nodos en `subgraph cluster_*` de
+#' Graphviz con fondo de color suave, por ejemplo para distinguir el
+#' estudio a priori del estudio a posteriori en un arbol bayesiano
+#' (ver [arboles_regiones_bayes()]). Cada elemento de `regiones` es una
+#' lista con `ids` (vector de ids), `color` (relleno), `border` (borde) y
+#' `label` (etiqueta del groupo).
+#'
 #' @param tree Objeto de clase `dtree`.
 #' @param rb Resultado de [arboles_rollback()] (se calcula si hace falta).
 #' @param title Titulo opcional del grafico.
@@ -397,6 +404,8 @@ arboles_format_num = function(x, digits = 6) format(x, digits = digits, trim = T
 #' @param mark_starred Logico: resaltar en amarillo y con `*` el mejor
 #'   hijo terminal de cada nodo de riesgo (para el REIP). Por defecto
 #'   `FALSE`.
+#' @param regiones Lista opcional de regiones (clusters) con fondo de
+#'   color; ver los detalles. Por defecto `NULL` (sin agrupaciones).
 #'
 #' @return Cadena de caracteres con el codigo DOT.
 #'
@@ -410,8 +419,8 @@ arboles_format_num = function(x, digits = 6) format(x, digits = digits, trim = T
 #'
 #' @export
 arboles_to_dot = function(tree, rb = NULL, title = NULL, rankdir = "LR",
-                          show_values = TRUE, mark_optimal = TRUE,
-                          mark_starred = FALSE) {
+                           show_values = TRUE, mark_optimal = TRUE,
+                           mark_starred = FALSE, regiones = NULL) {
   stopifnot(inherits(tree, "dtree"))
   if ((show_values || mark_optimal) && is.null(rb)) rb = arboles_rollback(tree)
   nodes = tree$nodes
@@ -424,24 +433,48 @@ arboles_to_dot = function(tree, rb = NULL, title = NULL, rankdir = "LR",
         '  edge [fontname="DejaVu Sans", fontsize=10];')
   if (!is.null(title))
     L = c(L, sprintf('  labelloc=top; label="%s"; fontsize=14;', title))
-  for (i in seq_len(nrow(nodes))) {
-    id = nodes$id[i]
-    tp = nodes$type[i]
+
+  make_node = function(id) {
+    tp = nodes$type[nodes$id == id]
     if (tp == "D") {
-      L = c(L, sprintf('  "%s" [shape=box, style=filled, fillcolor="#dbeafe", label="%s"];', id, id))
+      sprintf('  "%s" [shape=box, style=filled, fillcolor="#dbeafe", label="%s"];', id, id)
     } else if (tp == "R") {
       col = if (mark_optimal && id %in% opt_children) ", color=red, penwidth=2.5" else ""
       lab = id
       if (show_values)
         lab = paste0(lab, "\\n\u03bc = ", arboles_format_num(rb$values[[id]]))
-      L = c(L, sprintf('  "%s" [shape=circle%s, label="%s"];', id, col, lab))
+      sprintf('  "%s" [shape=circle%s, label="%s"];', id, col, lab)
     } else {
       lab = arboles_format_num(tree$payoff[[id]])
       st = if (id %in% starred) ', style=filled, fillcolor="#fef9c3"' else ""
       if (id %in% starred) lab = paste0(lab, " *")
-      L = c(L, sprintf('  "%s" [shape=triangle%s, label="%s"];', id, st, lab))
+      sprintf('  "%s" [shape=triangle%s, label="%s"];', id, st, lab)
     }
   }
+
+  asignadas = character()
+  if (!is.null(regiones)) {
+    stopifnot(is.list(regiones), length(regiones) > 0L)
+    for (k in seq_along(regiones)) {
+      reg = regiones[[k]]
+      ids = reg$ids
+      stopifnot(length(ids) > 0L, all(ids %in% nodes$id))
+      asignadas = c(asignadas, ids)
+      color = if (is.null(reg$color)) "#f8fafc" else reg$color
+      borde = if (is.null(reg$border)) "#cbd5e1" else reg$border
+      etiqueta = if (is.null(reg$label)) paste0("Region ", k) else reg$label
+      L = c(L, sprintf('  subgraph cluster_%d {', k),
+            sprintf('    label="%s";', etiqueta),
+            "    style=filled;",
+            sprintf('    fillcolor="%s";', color),
+            sprintf('    color="%s";', borde),
+            '    fontname="DejaVu Sans";', "    fontsize=11;",
+            vapply(ids, make_node, character(1)),
+            "  }")
+    }
+  }
+  for (id in setdiff(nodes$id, asignadas))
+    L = c(L, make_node(id))
   for (e in seq_len(nrow(edges))) {
     fr = edges$from[e]
     to = edges$to[e]
@@ -492,6 +525,8 @@ arboles_to_dot = function(tree, rb = NULL, title = NULL, rankdir = "LR",
 #'   hijo terminal de cada nodo de riesgo (para el REIP). Por defecto
 #'   `FALSE`.
 #' @param dpi Resolucion para PNG.
+#' @param regiones Lista opcional de regiones con fondo de color suave
+#'   (ver [arboles_to_dot()] y [arboles_regiones_bayes()]).
 #'
 #' @return `file`, invisiblemente. Falla con mensaje claro si `dot` no
 #'   esta en el PATH.
@@ -506,7 +541,7 @@ arboles_to_dot = function(tree, rb = NULL, title = NULL, rankdir = "LR",
 arboles_draw_tree = function(tree, file, format = c("svg", "png"),
                              title = NULL, rankdir = "LR", dot_file = NULL,
                              dpi = 150, show_values = TRUE, mark_optimal = TRUE,
-                             mark_starred = FALSE) {
+                             mark_starred = FALSE, regiones = NULL) {
   if (missing(format)) {
     bn = basename(file)
     ext = if (grepl(".", bn, fixed = TRUE)) tolower(sub("^.*\\.([^.]+)$", "\\1", bn)) else ""
@@ -528,7 +563,7 @@ arboles_draw_tree = function(tree, file, format = c("svg", "png"),
   }
   dot = arboles_to_dot(tree, title = title, rankdir = rankdir,
                        show_values = show_values, mark_optimal = mark_optimal,
-                       mark_starred = mark_starred)
+                       mark_starred = mark_starred, regiones = regiones)
   if (is.null(dot_file)) dot_file = sub("\\.[^.]+$", ".dot", file)
   writeLines(dot, dot_file)
   args = c(paste0("-T", format), dot_file, "-o", file)

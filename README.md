@@ -83,7 +83,10 @@ install.packages("TDecisionCodigo")
   Arrow-Raymond (optionally weighted).
 * **Bayesian trees:** joint, marginal and posterior distributions, prior and
   posterior expected values, REII, RER, VEX, VEIP, entropy and channel
-  information.
+  information. The two-stage tree (prior information versus a paid
+  observer `X`) can be built with `arb_bayes_tree()` and solved with
+  `arboles_bayes_estudio()`; `arboles_bayes_tablas()` writes the result
+  tables directly in a form that renders in both Quarto HTML and Typst.
 * **Graphics:** PROMETHEE I flows, ranking bar charts and comparisons of
   the rankings obtained by different multicriteria methods.
 

@@ -1,5 +1,44 @@
 # TDecisionCodigo (development version)
 
+* New helpers that bridge the Bayesian calculations and the decision-tree
+  DSL: `arb_bayes_tree()` builds the two-stage tree (no study vs. sample
+  information `X`, with the study cost subtracted from the leaves of the
+  study branch), `arboles_bayes_estudio()` returns the backward-induction
+  solution together with ready-to-render tables (joint/posterior
+  probabilities, expected values, best alternatives, VEX by modality,
+  entropy and economic summary), the posterior decision rule and the
+  buy/don't-buy decision, `arboles_bayes_tabla()` /
+  `arboles_bayes_tablas()` emit those tables for both Quarto HTML and
+  Typst, `arboles_subarbol()` extracts the prior and posterior views, and
+  `arboles_alternativas_dominadas()` detects dominated alternatives.
+* `arb_bayes_tree()` and `arboles_bayes_estudio()` gain `nodos_cortos`
+  for compact `NR1`, `NR2`, ... labels (the original long names are kept
+  in `attr(tree, "bayes")$mapeo_nodos`). `arboles_bayes_tabla_prob()`
+  emits the classic colour-block summary table (priors, conditionals,
+  joint and posterior distributions plus marginal totals) ready for both
+  Quarto HTML and Typst.
+* `arboles_bayes_draw()` draws a Bayesian tree either solved or as a
+  student exercise (`modo = "enunciado"`): no expected values, no optimal
+  markings and, by default, only the a priori branch probabilities; it also
+  accepts `rankdir = "LR"` for rotated trees.
+* `arboles_bayes_magnitudes()` builds the closing "key magnitudes"
+  table automatically (REMA, chosen alternatives, VEIP, P(X), REII,
+  VEX, study cost, net gain, result with study and entropy, all in
+  natural benefit/cost units); `arboles_bayes_tabla_resumen()` emits it
+  ready for Quarto HTML and Typst, and `arboles_bayes_tabla_esperanzas()`
+  emits the prior/posterior expected-value table using the modelling
+  notation ("Coste esperado", "Si ...").
+* `arboles_probabilidad_bayes()` draws the probability tree for the
+  law of total probability and Bayes' theorem (states, likelihoods and
+  joint terminal probabilities, with one modality highlighted in pink),
+  returning the joint, marginal and posterior distributions.
+* `arboles_regiones_bayes()` prepares soft-coloured Graphviz clusters
+  (yellow for the prior study, blue for the posterior study) that
+  `arboles_draw_tree()` accepts through its new `regiones` argument.
+* A fully worked Quarto demonstration of these functions (case of the
+  magazine publisher, including trees and tables in HTML and Typst) is
+  available in `tmp-chat/relacion04-TD/demo_arboles_bayesianos.qmd`.
+
 * New family of decision-tree helpers with prefix `arb_` (DSL) and
   `arboles_` (computations and drawing): `arb_T()`, `arb_P()`,
   `arb_R()`, `arb_D()` to specify trees, `arboles_compile_tree()` /

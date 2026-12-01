@@ -14,7 +14,8 @@ arboles_draw_tree(
   dpi = 150,
   show_values = TRUE,
   mark_optimal = TRUE,
-  mark_starred = FALSE
+  mark_starred = FALSE,
+  regiones = NULL
 )
 }
 \arguments{
@@ -42,6 +43,9 @@ como enunciado de ejercicio para el alumnado.}
 \item{mark_starred}{Logico: resaltar en amarillo y con \code{*} el mejor
 hijo terminal de cada nodo de riesgo (para el REIP). Por defecto
 \code{FALSE}.}
+
+\item{regiones}{Lista opcional de regiones con fondo de color suave
+(ver \code{\link[=arboles_to_dot]{arboles_to_dot()}} y \code{\link[=arboles_regiones_bayes]{arboles_regiones_bayes()}}).}
 }
 \value{
 \code{file}, invisiblemente. Falla con mensaje claro si \code{dot} no
