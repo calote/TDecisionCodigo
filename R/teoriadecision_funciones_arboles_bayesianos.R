@@ -831,13 +831,13 @@ arboles_bayes_tabla_prob = function(res, caption = NULL, digits = 6) {
 #' Árbol de probabilidades para el teorema de Bayes
 #'
 #' Construye el árbol de dos etapas del teorema de la probabilidad total
-#' y de Bayes: la raíz $\Omega$ se ramifica en los estados $E_i$ con
+#' y de Bayes: la raíz Omega se ramifica en los estados E_i con
 #' probabilidades a priori, y cada estado se ramifica en las modalidades
-#' $X_j$ con las verosimilitudes $P(X_j\mid E_i)$. Cada terminal muestra
-#' la probabilidad conjunta $P(E_i,X_j)$. La modalidad indicada en
+#' X_j con las verosimilitudes P(X_j | E_i). Cada terminal muestra
+#' la probabilidad conjunta P(E_i,X_j). La modalidad indicada en
 #' `resaltar` se dibuja con fondo rosa, tal como en las transparencias
-#' clásicas, para leer visualmente $P(X_j)=\sum_i P(E_i,X_j)$ y
-#' $P(E_i\mid X_j)=P(E_i,X_j)/P(X_j)$.
+#' clásicas, para leer visualmente P(X_j) como suma de conjuntas y
+#' P(E_i | X_j) como conjunta entre marginal.
 #'
 #' Devuelve además las distribuciones conjunta, marginal y a posteriori,
 #' para su uso en tablas.
