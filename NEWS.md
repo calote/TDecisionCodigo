@@ -1,5 +1,8 @@
 # TDecisionCodigo (development version)
 
+* New exported helper `fnum()` to format numbers for text and tables
+  (no scientific notation, no padding): the `num()` used throughout the
+  Quarto demonstrations, now available straight from the package.
 * New helpers that bridge the Bayesian calculations and the decision-tree
   DSL: `arb_bayes_tree()` builds the two-stage tree (no study vs. sample
   information `X`, with the study cost subtracted from the leaves of the

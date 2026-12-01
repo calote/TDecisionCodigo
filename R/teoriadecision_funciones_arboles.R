@@ -358,15 +358,29 @@ arboles_starred_terminals = function(tree) {
   starred
 }
 
-#' Formatea numeros sin notacion cientifica
+#' Formatea numeros para mostrarlos en texto y tablas
+#'
+#' Envuelve [format()] para mostrar numeros sin notacion cientifica y sin
+#' espacios sobrantes: lo que se usa en los documentos Quarto en lugar de
+#' escribir `format(x, digits = digits, scientific = FALSE, trim = TRUE)`
+#' cada vez. Es la funcion `num()` de las demostraciones, con nombre corto
+#' de paquete.
 #'
 #' @param x Vector numerico.
 #' @param digits Digitos significativos (ver `format()`).
 #'
 #' @return Vector de caracteres.
-#' @noRd
-arboles_format_num = function(x, digits = 6) format(x, digits = digits, trim = TRUE,
-                                                   scientific = FALSE)
+#'
+#' @examples
+#' fnum(0.1621622)
+#' fnum(12200)
+#' fnum(c(0.37, 0.63), digits = 4)
+#'
+#' @export
+fnum = function(x, digits = 6) format(x, digits = digits, trim = TRUE,
+                                      scientific = FALSE)
+
+arboles_format_num = function(x, digits = 6) fnum(x, digits)
 
 #' Genera codigo DOT (Graphviz) de un arbol de decision
 #'

@@ -181,3 +181,9 @@ test_that("arboles_bayes_tabla_resumen y tabla_esperanzas emiten la notación de
   expect_match(txt2, "Si anuncia sin plazas", fixed = TRUE)
   expect_match(txt2, "146.875", fixed = TRUE)
 })
+
+test_that("fnum formatea sin notación científica ni espacios", {
+  expect_equal(fnum(0.1621622), format(0.1621622, digits = 6, trim = TRUE, scientific = FALSE))
+  expect_equal(fnum(12200), "12200")
+  expect_equal(fnum(c(0.37, 0.63), digits = 4), c("0.37", "0.63"))
+})
